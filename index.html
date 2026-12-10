@@ -10,14 +10,50 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icona-192.png">
   <link rel="apple-touch-icon" href="./icona-192.png">
-
 </head>
+
 <body>
 
   <h1>🐔 Galliner</h1>
-  <p>La nova aplicació funciona!</p>
+  <p>Prova de connexió amb Google Sheets</p>
+
+  <button onclick="provarConnexio()">
+    Provar connexió
+  </button>
+
+  <pre id="resultat" style="white-space: pre-wrap;"></pre>
 
   <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwkzQf5bd-wSS_FHJN7HALzvI0qqJV6nZI1bFCRh-5zoCZHCFTuX0qnjl7rr_Hoe9jS/exec";
+
+    async function provarConnexio() {
+      const resultat = document.getElementById("resultat");
+
+      resultat.textContent = "Carregant dades...";
+
+      try {
+        const resposta = await fetch(
+          API_URL + "?action=getDay&date=2026-12-10",
+          {
+            method: "GET",
+            redirect: "follow",
+            cache: "no-store"
+          }
+        );
+
+        if (!resposta.ok) {
+          throw new Error("HTTP " + resposta.status);
+        }
+
+        const dades = await resposta.json();
+
+        resultat.textContent = JSON.stringify(dades, null, 2);
+
+      } catch (error) {
+        resultat.textContent = "Error: " + error.message;
+      }
+    }
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");
     }
