@@ -520,6 +520,9 @@
 
   function renderDay(data) {
 
+    const esFutur =
+      selectedDate > localDateString(new Date());
+
     document.getElementById("dateLabel").textContent =
       formatDate(selectedDate);
 
@@ -554,7 +557,7 @@
 
     document.querySelectorAll("#tasks input").forEach((box, i) => {
       box.checked = Boolean(data.tasks[i]);
-      box.disabled = false;
+      box.disabled = esFutur;
       box.onchange = () =>
         saveField("tasca" + i, box.checked);
     });
@@ -565,10 +568,14 @@
     document.getElementById("notes").value =
       data.observacions ?? "";
 
-    document.getElementById("eggs").disabled = false;
-    document.getElementById("notes").disabled = false;
+    document.getElementById("eggs").disabled = esFutur;
+    document.getElementById("notes").disabled = esFutur;
 
-    showStatus("Dades carregades");
+    if (esFutur) {
+      showStatus("🔒 Dia futur. Només es pot canviar el responsable.");
+    } else {
+      showStatus("Dades carregades");
+    }
   }
 
   async function loadDay() {
