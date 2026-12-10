@@ -10,83 +10,527 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icona-192.png">
   <link rel="apple-touch-icon" href="./icona-192.png">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: Arial, sans-serif;
+      background: #f3f5f4;
+      color: #202522;
+    }
+
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 2px 10px #00000012;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+    }
+
+    #dateLabel {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    #responsable {
+      margin: 8px 0 18px;
+      font-size: 18px;
+    }
+
+    #responsable select {
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: bold;
+      color: inherit;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    #responsable select option {
+      font-weight: normal;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      background: #e7eee9;
+      color: #203b2c;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .nav button { flex: 1; }
+
+    .today {
+      background: #246b45;
+      color: white;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 4px;
+      border-bottom: 1px solid #e8ece9;
+      font-size: 18px;
+    }
+
+    .task input {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      accent-color: #246b45;
+    }
+
+    label.field {
+      display: block;
+      margin-top: 20px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    input[type="number"], textarea {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px;
+      border: 1px solid #bdc8c0;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 18px;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    #status {
+      min-height: 24px;
+      margin-top: 12px;
+      color: #526158;
+    }
+
+    #status.error {
+      color: #b3261e;
+    }
+
+    #installButton {
+      width: 100%;
+      margin-bottom: 18px;
+      background: #246b45;
+      color: white;
+    }
+
+    #installHelp {
+      font-size: 14px;
+      margin-bottom: 16px;
+      color: #526158;
+    }
+  </style>
 </head>
 
 <body>
 
-  <h1>🐔 Galliner</h1>
-  <p>Prova de connexió amb Google Sheets</p>
+<main>
 
-  <button onclick="provarConnexio()">
-    Provar connexió
+  <button id="installButton" hidden>
+    ↓ Instal·la l'aplicació
   </button>
-<button onclick="provarDesament()">
-  Provar desament
-</button>
-  <pre id="resultat" style="white-space: pre-wrap;"></pre>
 
-  <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwkzQf5bd-wSS_FHJN7HALzvI0qqJV6nZI1bFCRh-5zoCZHCFTuX0qnjl7rr_Hoe9jS/exec";
+  <div id="installHelp" hidden>
+    Per instal·lar el Galliner a l'iPhone,
+    obre aquesta pàgina amb Safari, prem Compartir
+    i selecciona Afegeix a la pantalla d'inici.
+  </div>
 
-    async function provarConnexio() {
-      const resultat = document.getElementById("resultat");
+  <h1>Galliner</h1>
 
-      resultat.textContent = "Carregant dades...";
+  <div id="dateLabel">Carregant data…</div>
+  <div id="responsable"></div>
+
+  <div class="nav">
+    <button onclick="moveDay(-1)">← Anterior</button>
+    <button class="today" onclick="goToday()">Avui</button>
+    <button onclick="moveDay(1)">Següent →</button>
+  </div>
+
+  <section id="tasks">
+    <label class="task">
+      <input type="checkbox" disabled> Neteja galliner
+    </label>
+
+    <label class="task">
+      <input type="checkbox" disabled> Neteja corral
+    </label>
+
+    <label class="task">
+      <input type="checkbox" disabled> Canviar aigua
+    </label>
+
+    <label class="task">
+      <input type="checkbox" disabled> Reposar menjar
+    </label>
+
+    <label class="task">
+      <input type="checkbox" disabled> Recollir ous
+    </label>
+  </section>
+
+  <label class="field" for="eggs">Nombre d'ous</label>
+
+  <input id="eggs"
+         type="number"
+         min="0"
+         step="1"
+         inputmode="numeric"
+         placeholder="Escriu el nombre d'ous"
+         disabled>
+
+  <label class="field" for="notes">Observacions</label>
+
+  <textarea id="notes"
+            placeholder="Escriu aquí les observacions"
+            disabled></textarea>
+
+  <div id="status" role="status"></div>
+
+</main>
+
+<script>
+
+  const API_URL = "https://script.google.com/macros/s/AKfycbwkzQf5bd-wSS_FHJN7HALzvI0qqJV6nZI1bFCRh-5zoCZHCFTuX0qnjl7rr_Hoe9jS/exec";
+
+  const noms = [
+    "Toni", "Pere", "Juli", "Pepe", "Jeremias",
+    "Marcela", "Vanesa", "Sergi", "Eli"
+  ];
+
+  let selectedDate = localDateString(new Date());
+  let loadId = 0;
+  let saving = 0;
+  let saveQueue = Promise.resolve();
+  let saveFailed = false;
+
+  function localDateString(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function dateFromString(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function formatDate(iso) {
+    return dateFromString(iso).toLocaleDateString("ca-ES", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  function showStatus(message, isError = false) {
+    const status = document.getElementById("status");
+    status.textContent = message;
+    status.classList.toggle("error", isError);
+  }
+
+  function updateNavigation() {
+    document.querySelectorAll(".nav button").forEach(button => {
+      button.disabled = saving > 0;
+    });
+  }
+
+  async function loadDay() {
+
+    const requestId = ++loadId;
+    const date = selectedDate;
+
+    document.getElementById("dateLabel").textContent =
+      formatDate(date);
+
+    document.getElementById("responsable").textContent =
+      "Carregant responsable…";
+
+    document.querySelectorAll("#tasks input").forEach(box => {
+      box.checked = false;
+      box.disabled = true;
+    });
+
+    document.getElementById("eggs").value = "";
+    document.getElementById("notes").value = "";
+    document.getElementById("eggs").disabled = true;
+    document.getElementById("notes").disabled = true;
+
+    showStatus("Carregant dades…");
+
+    try {
+
+      const resposta = await fetch(
+        API_URL + "?action=getDay&date=" +
+        encodeURIComponent(date),
+        {
+          method: "GET",
+          redirect: "follow",
+          cache: "no-store"
+        }
+      );
+
+      if (!resposta.ok) {
+        throw new Error("HTTP " + resposta.status);
+      }
+
+      const resultat = await resposta.json();
+
+      if (!resultat.ok) {
+        throw new Error(resultat.error);
+      }
+
+      if (requestId !== loadId) return;
+
+      const data = resultat.data;
+
+      const contenidor =
+        document.getElementById("responsable");
+
+      contenidor.textContent = "Responsable: ";
+
+      const desplegable = document.createElement("select");
+
+      desplegable.setAttribute("aria-label", "Responsable");
+
+      const actual = data.responsable || "";
+
+      if (!noms.includes(actual)) {
+        desplegable.add(
+          new Option(actual || "No assignat", actual)
+        );
+      }
+
+      noms.forEach(nom => {
+        desplegable.add(new Option(nom, nom));
+      });
+
+      desplegable.value = actual;
+
+      desplegable.onchange = () => {
+        saveField("responsable", desplegable.value);
+      };
+
+      contenidor.appendChild(desplegable);
+
+      document.querySelectorAll("#tasks input").forEach((box, i) => {
+        box.checked = Boolean(data.tasks[i]);
+        box.disabled = false;
+        box.onchange = () =>
+          saveField("tasca" + i, box.checked);
+      });
+
+      document.getElementById("eggs").value =
+        data.ous ?? "";
+
+      document.getElementById("notes").value =
+        data.observacions ?? "";
+
+      document.getElementById("eggs").disabled = false;
+      document.getElementById("notes").disabled = false;
+
+      showStatus("Dades carregades");
+
+    } catch (error) {
+
+      if (requestId !== loadId) return;
+
+      document.getElementById("responsable").textContent = "";
+
+      showStatus(
+        "Error en carregar les dades: " + error.message,
+        true
+      );
+    }
+  }
+
+  function saveField(field, value) {
+
+    const date = selectedDate;
+
+    if (saving === 0) saveFailed = false;
+
+    saving++;
+    updateNavigation();
+    showStatus("Desant…");
+
+    saveQueue = saveQueue.then(async () => {
 
       try {
-        const resposta = await fetch(
-          API_URL + "?action=getDay&date=2026-12-10",
-          {
-            method: "GET",
-            redirect: "follow",
-            cache: "no-store"
-          }
-        );
+
+        const resposta = await fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=UTF-8"
+          },
+          body: JSON.stringify({
+            action: "saveField",
+            date: date,
+            field: field,
+            value: value
+          })
+        });
 
         if (!resposta.ok) {
           throw new Error("HTTP " + resposta.status);
         }
 
-        const dades = await resposta.json();
+        const resultat = await resposta.json();
 
-        resultat.textContent = JSON.stringify(dades, null, 2);
+        if (!resultat.ok) {
+          throw new Error(resultat.error);
+        }
 
       } catch (error) {
-        resultat.textContent = "Error: " + error.message;
+
+        saveFailed = true;
+
+        showStatus(
+          "Error en desar: " + error.message,
+          true
+        );
+
+      } finally {
+
+        saving--;
+        updateNavigation();
+
+        if (saving === 0) {
+          if (saveFailed) {
+            showStatus(
+              "Algun canvi no s'ha pogut confirmar. Comprova les dades.",
+              true
+            );
+          } else {
+            showStatus("Desat");
+          }
+        }
       }
-    }
-async function provarDesament() {
-  const resultat = document.getElementById("resultat");
-
-  resultat.textContent = "Desant dades...";
-
-  try {
-    const resposta = await fetch(API_URL, {
-      method: "POST",
-      redirect: "follow",
-      headers: {
-        "Content-Type": "text/plain;charset=UTF-8"
-      },
-      body: JSON.stringify({
-        action: "saveField",
-        date: "2026-12-10",
-        field: "observacions",
-        value: "Prova de desament des de GitHub"
-      })
     });
-
-    const dades = await resposta.json();
-
-    resultat.textContent = JSON.stringify(dades, null, 2);
-
-  } catch (error) {
-    resultat.textContent = "Error: " + error.message;
   }
-}
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js");
+
+  function moveDay(amount) {
+
+    if (saving > 0) return;
+
+    const next = dateFromString(selectedDate);
+    next.setDate(next.getDate() + amount);
+
+    selectedDate = localDateString(next);
+
+    loadDay();
+  }
+
+  function goToday() {
+
+    if (saving > 0) return;
+
+    selectedDate = localDateString(new Date());
+
+    loadDay();
+  }
+
+  document.getElementById("eggs").addEventListener("change", event => {
+
+    const value = event.target.value;
+
+    if (value !== "" &&
+        (!Number.isInteger(Number(value)) || Number(value) < 0)) {
+      showStatus("Introdueix un nombre d'ous vàlid.", true);
+      return;
     }
-  </script>
+
+    saveField("ous", value === "" ? "" : Number(value));
+  });
+
+  document.getElementById("notes").addEventListener("change", event => {
+    saveField("observacions", event.target.value);
+  });
+
+  // Instal·lació de l'aplicació
+
+  let installPrompt = null;
+
+  const installButton =
+    document.getElementById("installButton");
+
+  window.addEventListener("beforeinstallprompt", event => {
+
+    event.preventDefault();
+
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+
+  installButton.addEventListener("click", async () => {
+
+    if (!installPrompt) return;
+
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installButton.hidden = true;
+    installPrompt = null;
+  });
+
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone === true;
+
+  if (isIOS && !isStandalone) {
+    document.getElementById("installHelp").hidden = false;
+  }
+
+  // Service Worker
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error(error));
+  }
+
+  loadDay();
+
+</script>
 
 </body>
 </html>
