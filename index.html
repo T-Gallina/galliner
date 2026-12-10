@@ -3,10 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f4">
+
   <title>Galliner</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icona-192.png">
+  <link rel="apple-touch-icon" href="./icona-192.png">
+
 </head>
 <body>
+
   <h1>🐔 Galliner</h1>
   <p>La nova aplicació funciona!</p>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+  </script>
+
 </body>
 </html>
