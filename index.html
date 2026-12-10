@@ -20,7 +20,9 @@
   <button onclick="provarConnexio()">
     Provar connexió
   </button>
-
+<button onclick="provarDesament()">
+  Provar desament
+</button>
   <pre id="resultat" style="white-space: pre-wrap;"></pre>
 
   <script>
@@ -53,7 +55,34 @@
         resultat.textContent = "Error: " + error.message;
       }
     }
+async function provarDesament() {
+  const resultat = document.getElementById("resultat");
 
+  resultat.textContent = "Desant dades...";
+
+  try {
+    const resposta = await fetch(API_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: {
+        "Content-Type": "text/plain;charset=UTF-8"
+      },
+      body: JSON.stringify({
+        action: "saveField",
+        date: "2026-12-10",
+        field: "observacions",
+        value: "Prova de desament des de GitHub"
+      })
+    });
+
+    const dades = await resposta.json();
+
+    resultat.textContent = JSON.stringify(dades, null, 2);
+
+  } catch (error) {
+    resultat.textContent = "Error: " + error.message;
+  }
+}
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");
     }
