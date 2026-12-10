@@ -13,6 +13,7 @@
 
   <style>
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     body {
       margin: 0;
@@ -112,7 +113,10 @@
       font-weight: 600;
     }
 
-    input[type="number"], textarea {
+    input[type="number"],
+    input[type="password"],
+    input[type="text"],
+    textarea {
       width: 100%;
       margin-top: 8px;
       padding: 12px;
@@ -127,14 +131,14 @@
       resize: vertical;
     }
 
-    #status {
+    #status, #loginStatus {
       min-height: 24px;
       margin-top: 12px;
       color: #526158;
     }
 
-    #status.error {
-      color: #b3261e;
+    .error {
+      color: #b3261e !important;
     }
 
     #installButton {
@@ -147,6 +151,63 @@
     #installHelp {
       font-size: 14px;
       margin-bottom: 16px;
+      color: #526158;
+    }
+
+    #login {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    #login img {
+      width: 90px;
+      height: 90px;
+      border-radius: 20px;
+      margin-bottom: 15px;
+    }
+
+    #loginButton {
+      width: 100%;
+      margin-top: 20px;
+      background: #246b45;
+      color: white;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .remember input {
+      width: 20px;
+      height: 20px;
+      accent-color: #246b45;
+    }
+
+    .passwordRow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .passwordRow button {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #logoutButton {
+      font-size: 12px;
+      padding: 7px 10px;
+      background: transparent;
       color: #526158;
     }
   </style>
@@ -166,56 +227,107 @@
     i selecciona Afegeix a la pantalla d'inici.
   </div>
 
-  <h1>Galliner</h1>
+  <section id="login">
 
-  <div id="dateLabel">Carregant data…</div>
-  <div id="responsable"></div>
+    <img src="./icona-192.png" alt="Galliner">
 
-  <div class="nav">
-    <button onclick="moveDay(-1)">← Anterior</button>
-    <button class="today" onclick="goToday()">Avui</button>
-    <button onclick="moveDay(1)">Següent →</button>
-  </div>
+    <h1>Galliner</h1>
 
-  <section id="tasks">
-    <label class="task">
-      <input type="checkbox" disabled> Neteja galliner
-    </label>
+    <p>Introdueix la contrasenya per accedir-hi.</p>
 
-    <label class="task">
-      <input type="checkbox" disabled> Neteja corral
-    </label>
+    <form id="loginForm">
 
-    <label class="task">
-      <input type="checkbox" disabled> Canviar aigua
-    </label>
+      <div class="passwordRow">
+        <input id="passwordInput"
+               type="password"
+               placeholder="Contrasenya"
+               aria-label="Contrasenya"
+               autocomplete="current-password"
+               required>
 
-    <label class="task">
-      <input type="checkbox" disabled> Reposar menjar
-    </label>
+        <button id="togglePassword" type="button">
+          Mostra
+        </button>
+      </div>
 
-    <label class="task">
-      <input type="checkbox" disabled> Recollir ous
-    </label>
+      <label class="remember">
+        <input id="rememberPassword"
+               type="checkbox"
+               checked>
+        Recorda la contrasenya
+      </label>
+
+      <button id="loginButton" type="submit">
+        Entrar
+      </button>
+
+    </form>
+
+    <div id="loginStatus" role="status"></div>
+
   </section>
 
-  <label class="field" for="eggs">Nombre d'ous</label>
+  <section id="app" hidden>
 
-  <input id="eggs"
-         type="number"
-         min="0"
-         step="1"
-         inputmode="numeric"
-         placeholder="Escriu el nombre d'ous"
-         disabled>
+    <div class="header">
+      <h1>Galliner</h1>
+      <button id="logoutButton">
+        Tanca sessió
+      </button>
+    </div>
 
-  <label class="field" for="notes">Observacions</label>
+    <div id="dateLabel">Carregant data…</div>
+    <div id="responsable"></div>
 
-  <textarea id="notes"
-            placeholder="Escriu aquí les observacions"
-            disabled></textarea>
+    <div class="nav">
+      <button onclick="moveDay(-1)">← Anterior</button>
+      <button class="today" onclick="goToday()">Avui</button>
+      <button onclick="moveDay(1)">Següent →</button>
+    </div>
 
-  <div id="status" role="status"></div>
+    <section id="tasks">
+
+      <label class="task">
+        <input type="checkbox" disabled> Neteja galliner
+      </label>
+
+      <label class="task">
+        <input type="checkbox" disabled> Neteja corral
+      </label>
+
+      <label class="task">
+        <input type="checkbox" disabled> Canviar aigua
+      </label>
+
+      <label class="task">
+        <input type="checkbox" disabled> Reposar menjar
+      </label>
+
+      <label class="task">
+        <input type="checkbox" disabled> Recollir ous
+      </label>
+
+    </section>
+
+    <label class="field" for="eggs">Nombre d'ous</label>
+
+    <input id="eggs"
+           type="number"
+           min="0"
+           step="1"
+           inputmode="numeric"
+           placeholder="Escriu el nombre d'ous"
+           disabled>
+
+    <label class="field" for="notes">Observacions</label>
+
+    <textarea id="notes"
+              placeholder="Escriu aquí les observacions"
+              disabled></textarea>
+
+    <div id="status" role="status"></div>
+
+  </section>
 
 </main>
 
@@ -228,6 +340,7 @@
     "Marcela", "Vanesa", "Sergi", "Eli"
   ];
 
+  let password = "";
   let selectedDate = localDateString(new Date());
   let loadId = 0;
   let saving = 0;
@@ -261,10 +374,201 @@
     status.classList.toggle("error", isError);
   }
 
-  function updateNavigation() {
-    document.querySelectorAll(".nav button").forEach(button => {
-      button.disabled = saving > 0;
+  function showLoginStatus(message, isError = false) {
+    const status = document.getElementById("loginStatus");
+    status.textContent = message;
+    status.classList.toggle("error", isError);
+  }
+
+  async function apiRequest(data) {
+
+    const resposta = await fetch(API_URL, {
+      method: "POST",
+      redirect: "follow",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "text/plain;charset=UTF-8"
+      },
+      body: JSON.stringify({
+        ...data,
+        password: password
+      })
     });
+
+    if (!resposta.ok) {
+      throw new Error("HTTP " + resposta.status);
+    }
+
+    const resultat = await resposta.json();
+
+    if (!resultat.ok) {
+      throw new Error(resultat.error);
+    }
+
+    return resultat;
+  }
+
+  // Accés amb contrasenya
+
+  async function login(candidate, remember) {
+
+    password = candidate;
+
+    const button = document.getElementById("loginButton");
+
+    button.disabled = true;
+
+    showLoginStatus("Comprovant contrasenya…");
+
+    try {
+
+      const resultat = await apiRequest({
+        action: "getDay",
+        date: selectedDate
+      });
+
+      try {
+        if (remember) {
+          localStorage.setItem("gallinerPassword", password);
+        } else {
+          localStorage.removeItem("gallinerPassword");
+        }
+      } catch (error) {
+        console.warn("No es pot recordar la contrasenya");
+      }
+
+      document.getElementById("passwordInput").value = "";
+      document.getElementById("login").hidden = true;
+      document.getElementById("app").hidden = false;
+
+      renderDay(resultat.data);
+
+    } catch (error) {
+
+      password = "";
+
+      try {
+        localStorage.removeItem("gallinerPassword");
+      } catch (e) {}
+
+      showLoginStatus(error.message, true);
+
+    } finally {
+
+      button.disabled = false;
+    }
+  }
+
+  document.getElementById("loginForm")
+    .addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      login(
+        document.getElementById("passwordInput").value,
+        document.getElementById("rememberPassword").checked
+      );
+    });
+
+  document.getElementById("togglePassword")
+    .addEventListener("click", () => {
+
+      const input = document.getElementById("passwordInput");
+      const button = document.getElementById("togglePassword");
+
+      const visible = input.type === "text";
+
+      input.type = visible ? "password" : "text";
+      button.textContent = visible ? "Mostra" : "Amaga";
+    });
+
+  function logout() {
+
+    if (saving > 0) return;
+
+    loadId++;
+    password = "";
+
+    try {
+      localStorage.removeItem("gallinerPassword");
+    } catch (error) {}
+
+    document.getElementById("app").hidden = true;
+    document.getElementById("login").hidden = false;
+    document.getElementById("responsable").textContent = "";
+    document.getElementById("eggs").value = "";
+    document.getElementById("notes").value = "";
+
+    document.querySelectorAll("#tasks input").forEach(box => {
+      box.checked = false;
+      box.disabled = true;
+    });
+
+    document.getElementById("passwordInput").value = "";
+    document.getElementById("passwordInput").type = "password";
+    document.getElementById("togglePassword").textContent = "Mostra";
+
+    selectedDate = localDateString(new Date());
+
+    showLoginStatus("");
+  }
+
+  document.getElementById("logoutButton")
+    .addEventListener("click", logout);
+
+  // Visualització de les dades
+
+  function renderDay(data) {
+
+    document.getElementById("dateLabel").textContent =
+      formatDate(selectedDate);
+
+    const contenidor =
+      document.getElementById("responsable");
+
+    contenidor.textContent = "Responsable: ";
+
+    const desplegable = document.createElement("select");
+
+    desplegable.setAttribute("aria-label", "Responsable");
+
+    const actual = data.responsable || "";
+
+    if (!noms.includes(actual)) {
+      desplegable.add(
+        new Option(actual || "No assignat", actual)
+      );
+    }
+
+    noms.forEach(nom => {
+      desplegable.add(new Option(nom, nom));
+    });
+
+    desplegable.value = actual;
+
+    desplegable.onchange = () => {
+      saveField("responsable", desplegable.value);
+    };
+
+    contenidor.appendChild(desplegable);
+
+    document.querySelectorAll("#tasks input").forEach((box, i) => {
+      box.checked = Boolean(data.tasks[i]);
+      box.disabled = false;
+      box.onchange = () =>
+        saveField("tasca" + i, box.checked);
+    });
+
+    document.getElementById("eggs").value =
+      data.ous ?? "";
+
+    document.getElementById("notes").value =
+      data.observacions ?? "";
+
+    document.getElementById("eggs").disabled = false;
+    document.getElementById("notes").disabled = false;
+
+    showStatus("Dades carregades");
   }
 
   async function loadDay() {
@@ -292,80 +596,24 @@
 
     try {
 
-      const resposta = await fetch(
-        API_URL + "?action=getDay&date=" +
-        encodeURIComponent(date),
-        {
-          method: "GET",
-          redirect: "follow",
-          cache: "no-store"
-        }
-      );
-
-      if (!resposta.ok) {
-        throw new Error("HTTP " + resposta.status);
-      }
-
-      const resultat = await resposta.json();
-
-      if (!resultat.ok) {
-        throw new Error(resultat.error);
-      }
+      const resultat = await apiRequest({
+        action: "getDay",
+        date: date
+      });
 
       if (requestId !== loadId) return;
 
-      const data = resultat.data;
-
-      const contenidor =
-        document.getElementById("responsable");
-
-      contenidor.textContent = "Responsable: ";
-
-      const desplegable = document.createElement("select");
-
-      desplegable.setAttribute("aria-label", "Responsable");
-
-      const actual = data.responsable || "";
-
-      if (!noms.includes(actual)) {
-        desplegable.add(
-          new Option(actual || "No assignat", actual)
-        );
-      }
-
-      noms.forEach(nom => {
-        desplegable.add(new Option(nom, nom));
-      });
-
-      desplegable.value = actual;
-
-      desplegable.onchange = () => {
-        saveField("responsable", desplegable.value);
-      };
-
-      contenidor.appendChild(desplegable);
-
-      document.querySelectorAll("#tasks input").forEach((box, i) => {
-        box.checked = Boolean(data.tasks[i]);
-        box.disabled = false;
-        box.onchange = () =>
-          saveField("tasca" + i, box.checked);
-      });
-
-      document.getElementById("eggs").value =
-        data.ous ?? "";
-
-      document.getElementById("notes").value =
-        data.observacions ?? "";
-
-      document.getElementById("eggs").disabled = false;
-      document.getElementById("notes").disabled = false;
-
-      showStatus("Dades carregades");
+      renderDay(resultat.data);
 
     } catch (error) {
 
       if (requestId !== loadId) return;
+
+      if (error.message === "Contrasenya incorrecta") {
+        logout();
+        showLoginStatus("Torna a introduir la contrasenya.", true);
+        return;
+      }
 
       document.getElementById("responsable").textContent = "";
 
@@ -376,6 +624,18 @@
     }
   }
 
+  // Desament de les dades
+
+  function updateNavigation() {
+
+    document.querySelectorAll(".nav button").forEach(button => {
+      button.disabled = saving > 0;
+    });
+
+    document.getElementById("logoutButton").disabled =
+      saving > 0;
+  }
+
   function saveField(field, value) {
 
     const date = selectedDate;
@@ -383,6 +643,7 @@
     if (saving === 0) saveFailed = false;
 
     saving++;
+
     updateNavigation();
     showStatus("Desant…");
 
@@ -390,29 +651,12 @@
 
       try {
 
-        const resposta = await fetch(API_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: {
-            "Content-Type": "text/plain;charset=UTF-8"
-          },
-          body: JSON.stringify({
-            action: "saveField",
-            date: date,
-            field: field,
-            value: value
-          })
+        await apiRequest({
+          action: "saveField",
+          date: date,
+          field: field,
+          value: value
         });
-
-        if (!resposta.ok) {
-          throw new Error("HTTP " + resposta.status);
-        }
-
-        const resultat = await resposta.json();
-
-        if (!resultat.ok) {
-          throw new Error(resultat.error);
-        }
 
       } catch (error) {
 
@@ -426,9 +670,11 @@
       } finally {
 
         saving--;
+
         updateNavigation();
 
         if (saving === 0) {
+
           if (saveFailed) {
             showStatus(
               "Algun canvi no s'ha pogut confirmar. Comprova les dades.",
@@ -447,6 +693,7 @@
     if (saving > 0) return;
 
     const next = dateFromString(selectedDate);
+
     next.setDate(next.getDate() + amount);
 
     selectedDate = localDateString(next);
@@ -463,22 +710,28 @@
     loadDay();
   }
 
-  document.getElementById("eggs").addEventListener("change", event => {
+  document.getElementById("eggs")
+    .addEventListener("change", event => {
 
-    const value = event.target.value;
+      const value = event.target.value;
 
-    if (value !== "" &&
-        (!Number.isInteger(Number(value)) || Number(value) < 0)) {
-      showStatus("Introdueix un nombre d'ous vàlid.", true);
-      return;
-    }
+      if (value !== "" &&
+          (!Number.isInteger(Number(value)) ||
+           Number(value) < 0)) {
 
-    saveField("ous", value === "" ? "" : Number(value));
-  });
+        showStatus("Introdueix un nombre d'ous vàlid.", true);
 
-  document.getElementById("notes").addEventListener("change", event => {
-    saveField("observacions", event.target.value);
-  });
+        return;
+      }
+
+      saveField("ous", value === "" ? "" : Number(value));
+    });
+
+  document.getElementById("notes")
+    .addEventListener("change", event => {
+
+      saveField("observacions", event.target.value);
+    });
 
   // Instal·lació de l'aplicació
 
@@ -507,6 +760,7 @@
   });
 
   window.addEventListener("appinstalled", () => {
+
     installButton.hidden = true;
     installPrompt = null;
   });
@@ -524,11 +778,23 @@
   // Service Worker
 
   if ("serviceWorker" in navigator) {
+
     navigator.serviceWorker.register("./sw.js")
       .catch(error => console.error(error));
   }
 
-  loadDay();
+  // Recuperar la contrasenya recordada
+
+  let savedPassword = "";
+
+  try {
+    savedPassword =
+      localStorage.getItem("gallinerPassword") || "";
+  } catch (error) {}
+
+  if (savedPassword) {
+    login(savedPassword, true);
+  }
 
 </script>
 
